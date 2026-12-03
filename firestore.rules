@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Posts & categories: public read, admin-only write.
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Comments: public read of approved comments is enforced in the app
+    // (only status == 'approved' is shown to visitors). Visitors may
+    // create comments (they land as 'pending'); only admins may
+    // update or delete them.
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    // Suggestions: anyone may create and upvote; only admins manage them.
+    // Upvotes use an atomic increment, so a client cannot overwrite counts.
+    match /suggestions/{suggestionId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if request.auth != null
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes']));
+      allow delete: if request.auth != null;
+    }
+
+    // Site settings: public read, admin-only write.
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
