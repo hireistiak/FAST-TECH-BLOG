@@ -22,11 +22,7 @@ export function SuggestionsPage({ theme, onToggleTheme }: { theme: 'light' | 'da
     <div className="page">
       <Header settings={settings ?? fallbackSettings} theme={theme} onToggleTheme={onToggleTheme} active="suggestions" />
       <main className="container suggestions-page">
-        <h1 className="page-title">💡 সাজেশন বোর্ড</h1>
-        <p className="page-sub">কোন টপিকে পরের পোস্ট চান? সাজেশন দিন — অন্যদের সাজেশনে আপভোটও দিতে পারবেন।</p>
-        <div className="suggestions-layout">
-          <SuggestionBoard limit={30} />
-        </div>
+        <SuggestionBoard limit={30} />
       </main>
       <SiteFooter settings={settings ?? fallbackSettings} />
     </div>

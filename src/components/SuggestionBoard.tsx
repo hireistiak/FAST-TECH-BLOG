@@ -6,8 +6,9 @@ import { EmptyState, Spinner } from './Feedback'
 import type { Suggestion } from '../types'
 
 /**
- * Compact Community Request Board. `compact` renders the teaser used on
- * the home page; the full page uses the same component with a form beside it.
+ * Community Request Board — redesigned: an amber-gradient hero with totals,
+ * a gradient-headed suggestion form, and roomy suggestion rows.
+ * `compact` renders the teaser used on the home page sidebar.
  */
 export function SuggestionBoard({ compact = false, limit = 5 }: { compact?: boolean; limit?: number }) {
   const [items, setItems] = useState<Suggestion[]>([])
@@ -69,77 +70,117 @@ export function SuggestionBoard({ compact = false, limit = 5 }: { compact?: bool
     }
   }
 
-  return (
-    <section className={`suggestion-board ${compact ? 'compact' : ''}`} aria-label="কমিউনিটি রিকোয়েস্ট বোর্ড">
-      <div className="section-head">
-        <h2 className="section-title small">💡 কমিউনিটি রিকোয়েস্ট বোর্ড</h2>
-        <span className="count-pill">{items.length}টি সাজেশন</span>
+  const total = items.length
+  const planned = items.filter((i) => i.status === 'planned').length
+  const done = items.filter((i) => i.status === 'done').length
+
+  const form = (
+    <form className="suggestion-form" onSubmit={onSubmit}>
+      <div className="suggestion-form-head">
+        <h3>💡 নতুন টপিক সাজেস্ট করুন</h3>
+        <p>কোন টপিকে পরের পোস্ট চান? আপনার আইডিয়াটি লিখুন।</p>
       </div>
+      <div className="suggestion-form-body">
+        <label>
+          শিরোনাম *
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="যেমন: ক্যানভা দিয়ে থাম্বনেইল বানানো" required />
+        </label>
+        <label>
+          বিস্তারিত
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="কী শিখতে চান, সংক্ষেপে লিখুন" />
+        </label>
+        <label>
+          আপনার নাম
+          <input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder="নাম (ঐচ্ছিক)" />
+        </label>
+        {/* Honeypot — hidden from humans, bots fill it. */}
+        <input
+          type="text"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          className="honeypot"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+        />
+        <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
+          {submitting ? 'জমা হচ্ছে…' : 'সাজেশন জমা দিন'}
+        </button>
+        <p className="form-note">স্প্যাম রোধে পরপর দুটি সাজেশনের মধ্যে ৩০ সেকেন্ড বিরতি প্রয়োজন।</p>
+      </div>
+    </form>
+  )
 
-      {loading ? (
-        <Spinner />
-      ) : items.length === 0 ? (
-        <EmptyState title="এখনো কোনো সাজেশন নেই" hint="প্রথম সাজেশনটি আপনিই দিন!" icon="💡" />
-      ) : (
-        <ul className="suggestion-list">
-          {items.map((item) => (
-            <li key={item.id} className="suggestion-row">
-              <div className="suggestion-main">
-                <strong>{item.title}</strong>
-                {item.description ? <p>{item.description}</p> : null}
-                <span className="suggestion-meta">
-                  {item.authorName ? `👤 ${item.authorName} · ` : ''}
-                  {item.status === 'planned' ? '🗓 পরিকল্পনায়' : item.status === 'done' ? '✅ সম্পন্ন' : '🆕 নতুন'}
-                </span>
-              </div>
-              <button
-                type="button"
-                className={`upvote-btn ${hasUpvotedSuggestion(item.id) ? 'voted' : ''}`}
-                onClick={() => onUpvote(item)}
-                aria-label={`${item.title} আপভোট করুন`}
-              >
-                ▲<span>{item.upvotes}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {!compact ? (
-        <form className="suggestion-form glass" onSubmit={onSubmit}>
-          <h3>নতুন টপিক সাজেস্ট করুন</h3>
-          <label>
-            শিরোনাম *
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="যেমন: ক্যানভা দিয়ে থাম্বনেইল বানানো" required />
-          </label>
-          <label>
-            বিস্তারিত
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="কী শিখতে চান, সংক্ষেপে লিখুন" />
-          </label>
-          <label>
-            আপনার নাম
-            <input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder="নাম (ঐচ্ছিক)" />
-          </label>
-          {/* Honeypot — hidden from humans, bots fill it. */}
-          <input
-            type="text"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-            className="honeypot"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-          />
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'জমা হচ্ছে…' : 'সাজেশন জমা দিন'}
+  const list = loading ? (
+    <Spinner />
+  ) : items.length === 0 ? (
+    <EmptyState title="এখনো কোনো সাজেশন নেই" hint="প্রথম সাজেশনটি আপনিই দিন!" icon="💡" />
+  ) : (
+    <ul className="suggestion-list">
+      {items.map((item) => (
+        <li key={item.id} className="suggestion-row">
+          <div className="suggestion-main">
+            <strong>{item.title}</strong>
+            {item.description ? <p>{item.description}</p> : null}
+            <span className="suggestion-meta">
+              {item.authorName ? `👤 ${item.authorName} · ` : ''}
+              {item.status === 'planned' ? '🗓 পরিকল্পনায়' : item.status === 'done' ? '✅ সম্পন্ন' : '🆕 নতুন'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`upvote-btn ${hasUpvotedSuggestion(item.id) ? 'voted' : ''}`}
+            onClick={() => onUpvote(item)}
+            aria-label={`${item.title} আপভোট করুন`}
+          >
+            ▲<span>{item.upvotes}</span>
           </button>
-          <p className="form-note">স্প্যাম রোধে পরপর দুটি সাজেশনের মধ্যে ৩০ সেকেন্ড বিরতি প্রয়োজন।</p>
-        </form>
-      ) : (
+        </li>
+      ))}
+    </ul>
+  )
+
+  if (compact) {
+    return (
+      <section className="suggestion-board compact" aria-label="কমিউনিটি রিকোয়েস্ট বোর্ড">
+        <div className="board-hero board-hero-small">
+          <h2>💡 কমিউনিটি রিকোয়েস্ট বোর্ড</h2>
+          <p>আপনার চাওয়া টপিকেই পরের পোস্ট</p>
+        </div>
+        <div className="board-body">{list}</div>
         <a href="#/suggestions" className="btn btn-ghost board-more">
           সব সাজেশন দেখুন →
         </a>
-      )}
+      </section>
+    )
+  }
+
+  return (
+    <section className="suggestion-board" aria-label="কমিউনিটি রিকোয়েস্ট বোর্ড">
+      <div className="board-hero">
+        <div>
+          <h2>💡 কমিউনিটি রিকোয়েস্ট বোর্ড</h2>
+          <p>কোন টপিকে পরের পোস্ট চান? সাজেশন দিন — অন্যদের সাজেশনে আপভোটও দিতে পারবেন।</p>
+        </div>
+        <div className="board-totals" aria-label="সাজেশন পরিসংখ্যান">
+          <div className="board-total">
+            <strong>{total}</strong>
+            <span>মোট সাজেশন</span>
+          </div>
+          <div className="board-total">
+            <strong>{planned}</strong>
+            <span>পরিকল্পনায়</span>
+          </div>
+          <div className="board-total">
+            <strong>{done}</strong>
+            <span>সম্পন্ন</span>
+          </div>
+        </div>
+      </div>
+      <div className="board-layout">
+        <div className="board-list-wrap">{list}</div>
+        {form}
+      </div>
     </section>
   )
 }

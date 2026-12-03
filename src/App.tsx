@@ -31,9 +31,11 @@ function BackToTop() {
       type="button"
       className="back-to-top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="উপরে ফিরুন"
+      aria-label="উপরে যান"
+      title="উপরে যান"
     >
-      ↑
+      <span className="back-to-top-icon" aria-hidden="true">↑</span>
+      <span className="back-to-top-label">উপরে যান</span>
     </button>
   )
 }

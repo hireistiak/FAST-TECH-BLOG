@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 
-/** Thin reading-progress bar fixed to the very top of the viewport. */
+/**
+ * Reading-progress bar — a gradient pill fixed to the top of the viewport
+ * with a glowing knob that travels along it as you scroll.
+ */
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0)
 
@@ -18,6 +21,7 @@ export function ReadingProgress() {
   return (
     <div className="reading-progress" aria-hidden="true">
       <div className="reading-progress-fill" style={{ width: `${progress}%` }} />
+      <div className="reading-progress-knob" style={{ left: `${progress}%` }} />
     </div>
   )
 }

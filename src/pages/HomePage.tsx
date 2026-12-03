@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getSiteSettings, getSiteStats, listCategories, listPublishedPosts, searchPosts, type PostPage, type SiteStats } from '../lib/firestore'
 import { Header } from '../components/Header'
+import { AuthorAvatar } from '../components/AuthorAvatar'
 import { Hero } from '../components/Hero'
 import { PostCard } from '../components/PostCard'
 import { CategorySection } from '../components/CategorySection'
@@ -177,10 +178,14 @@ export function HomePage({ theme, onToggleTheme }: { theme: 'light' | 'dark'; on
               </section>
             ) : null}
 
+            <PopularTopics />
+
             <div className="home-layout">
               <div className="home-main">
                 {activeCategory === 'all'
-                  ? grouped.map(({ category, posts }) => <CategorySection key={category.id} category={category} posts={posts} />)
+                  ? grouped.map(({ category, posts }) => (
+                      <CategorySection key={category.id} category={category} posts={posts} onViewAll={onCategory} />
+                    ))
                   : (
                     <section className="category-section">
                       <div className="post-grid">
@@ -199,7 +204,6 @@ export function HomePage({ theme, onToggleTheme }: { theme: 'light' | 'dark'; on
                 ) : null}
               </div>
               <aside className="home-side">
-                <PopularTopics />
                 <SuggestionBoard compact limit={4} />
               </aside>
             </div>
@@ -216,23 +220,39 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <div>
-          <strong>{settings.blogName}</strong>
+        <div className="footer-author">
+          <AuthorAvatar size={72} />
+          <strong>মো: ইসতিয়াক ইসলাম</strong>
+          <span className="footer-author-role">লেখক ও সম্পাদক · {settings.blogName}</span>
           <p>{settings.tagline}</p>
           {settings.about ? <p className="footer-about">{settings.about}</p> : null}
         </div>
-        <div className="footer-links">
-          <a href="#/">হোম</a>
-          <a href="#/saved">সেভ করা পোস্ট</a>
-          <a href="#/suggestions">সাজেশন বোর্ড</a>
-          {socials.map(([key, url]) => (
-            <a key={key} href={url} target="_blank" rel="noopener noreferrer">
-              {key}
-            </a>
-          ))}
+        <div className="footer-col">
+          <h3>দ্রুত লিংক</h3>
+          <div className="footer-links">
+            <a href="#/">হোম</a>
+            <a href="#/saved">সেভ করা পোস্ট</a>
+            <a href="#/suggestions">সাজেশন বোর্ড</a>
+          </div>
+        </div>
+        <div className="footer-col">
+          <h3>সোশ্যাল</h3>
+          <div className="footer-links">
+            {socials.length > 0 ? (
+              socials.map(([key, url]) => (
+                <a key={key} href={url} target="_blank" rel="noopener noreferrer">
+                  {key}
+                </a>
+              ))
+            ) : (
+              <span className="footer-empty">শীঘ্রই আসছে</span>
+            )}
+          </div>
         </div>
       </div>
-      <p className="footer-copy">© {new Date().getFullYear()} {settings.blogName} · MIT License</p>
+      <p className="footer-copy">
+        © {new Date().getFullYear()} {settings.blogName} · মো: ইসতিয়াক ইসলাম · MIT License
+      </p>
     </footer>
   )
 }

@@ -3,6 +3,7 @@ import { getPostBySlug, getPrevNextPosts, getRelatedPosts, incrementView } from 
 import { extractToc, renderMarkdown } from '../lib/markdown'
 import { formatDate, isBookmarked, readingMinutes, toggleBookmark } from '../lib/utils'
 import { useFontSize } from '../hooks/useFontSize'
+import { AuthorAvatar } from '../components/AuthorAvatar'
 import { Header } from '../components/Header'
 import { ReadingProgress } from '../components/ReadingProgress'
 import { TableOfContents } from '../components/TableOfContents'
@@ -24,7 +25,7 @@ export function ArticlePage({ slug, theme, onToggleTheme }: { slug: string; them
   const [next, setNext] = useState<Post | null>(null)
   const [loading, setLoading] = useState(true)
   const [saved, setSaved] = useState(false)
-  const { size, increase, decrease, min, max } = useFontSize()
+  const { size, percent, increase, decrease, min, max } = useFontSize()
   const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -144,7 +145,9 @@ export function ArticlePage({ slug, theme, onToggleTheme }: { slug: string; them
             <button type="button" className="font-btn" onClick={decrease} disabled={size <= min} aria-label="ফন্ট ছোট করুন">
               A−
             </button>
-            <span className="font-size-value" aria-live="polite">{size}px</span>
+            <span className="font-size-value" aria-live="polite">
+              {percent}% · {size}px
+            </span>
             <button type="button" className="font-btn" onClick={increase} disabled={size >= max} aria-label="ফন্ট বড় করুন">
               A+
             </button>
@@ -161,6 +164,13 @@ export function ArticlePage({ slug, theme, onToggleTheme }: { slug: string; them
             <span className="category-chip">{post.categoryName || 'সাধারণ'}</span>
             {post.pinned ? <span className="pin-badge">📌 পিন করা</span> : null}
             <h1 className="article-title">{post.title}</h1>
+            <p className="article-author">
+              <AuthorAvatar size={40} />
+              <span>
+                <strong>মো: ইসতিয়াক ইসলাম</strong>
+                <small>লেখক · ফাস্ট টেক ব্লগ</small>
+              </span>
+            </p>
             <p className="article-meta">
               📅 {formatDate(post.publishedAt)} · ⏱ {readingMinutes(post.content)} মিনিট পড়া · 👁 {post.views.toLocaleString('bn-BD')} ভিউ
             </p>
@@ -188,6 +198,21 @@ export function ArticlePage({ slug, theme, onToggleTheme }: { slug: string; them
           />
 
           <Reactions post={post} />
+
+          <section className="author-card" aria-label="লেখক সম্পর্কে">
+            <AuthorAvatar size={76} />
+            <div>
+              <h2>মো: ইসতিয়াক ইসলাম</h2>
+              <p>
+                টেক টিপস, ট্রিকস আর দৈনন্দিন কাজের সহজ সমাধান নিয়ে লিখি। নতুন কিছু শিখলেই সেটা
+                সহজ বাংলায় সবার সাথে শেয়ার করাই এই ব্লগের উদ্দেশ্য।
+              </p>
+              <a href="#/" className="btn btn-ghost btn-sm">
+                লেখকের সব পোস্ট →
+              </a>
+            </div>
+          </section>
+
           <CommentSection postId={post.id} postSlug={post.slug} />
 
           <nav className="prev-next" aria-label="আগের / পরের পোস্ট">
