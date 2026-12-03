@@ -11,12 +11,12 @@ export function AuthorAvatar({ size = 56, label = 'মো: ইসতিয়া
       <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
         <defs>
           <linearGradient id="av-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0284c7" />
-            <stop offset="100%" stopColor="#0d9488" />
+            <stop offset="0%" stopColor="#C2410C" />
+            <stop offset="100%" stopColor="#5B6B2F" />
           </linearGradient>
           <linearGradient id="av-shirt" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#d97706" />
+            <stop offset="0%" stopColor="#EA580C" />
+            <stop offset="100%" stopColor="#C2410C" />
           </linearGradient>
         </defs>
         <rect width="120" height="120" rx="60" fill="url(#av-bg)" />

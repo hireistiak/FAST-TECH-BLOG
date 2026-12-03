@@ -169,12 +169,17 @@ export function HomePage({ theme, onToggleTheme }: { theme: 'light' | 'dark'; on
           <>
             {featured.length > 0 && activeCategory === 'all' ? (
               <section className="featured-section" aria-label="ফিচার্ড পোস্ট">
-                <h2 className="section-title">⭐ ফিচার্ড পোস্ট</h2>
-                <div className="post-grid featured-grid">
-                  {featured.map((p) => (
-                    <PostCard key={p.id} post={p} />
-                  ))}
+                <h2 className="section-title">সম্পাদকের পছন্দ</h2>
+                <div className="featured-lead">
+                  <PostCard key={featured[0].id} post={featured[0]} />
                 </div>
+                {featured.length > 1 ? (
+                  <div className="post-grid featured-grid">
+                    {featured.slice(1).map((p) => (
+                      <PostCard key={p.id} post={p} />
+                    ))}
+                  </div>
+                ) : null}
               </section>
             ) : null}
 
@@ -183,8 +188,8 @@ export function HomePage({ theme, onToggleTheme }: { theme: 'light' | 'dark'; on
             <div className="home-layout">
               <div className="home-main">
                 {activeCategory === 'all'
-                  ? grouped.map(({ category, posts }) => (
-                      <CategorySection key={category.id} category={category} posts={posts} onViewAll={onCategory} />
+                  ? grouped.map(({ category, posts }, i) => (
+                      <CategorySection key={category.id} category={category} posts={posts} index={i} onViewAll={onCategory} />
                     ))
                   : (
                     <section className="category-section">

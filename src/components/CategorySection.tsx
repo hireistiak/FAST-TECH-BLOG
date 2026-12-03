@@ -3,22 +3,26 @@ import type { Category, Post } from '../types'
 import { PostCard } from './PostCard'
 
 /**
- * One category as its own section: a bold header band on top (big left-side
- * category header, post count, left/right rail arrows and a "view all" link)
- * with a horizontal snap-scroll rail of post cards below it.
+ * One category as its own section: an editorial header band on top —
+ * Bengali numeral (০১, ০২…), big serif category title, post count,
+ * left/right rail arrows and a "view all" link — with a horizontal
+ * snap-scroll rail of post cards below it.
  * Posts arrive already ordered — pinned first, then latest first.
  */
 export function CategorySection({
   category,
   posts,
+  index = 0,
   onViewAll,
 }: {
   category: Category
   posts: Post[]
+  index?: number
   onViewAll?: (categoryId: string) => void
 }) {
   const railRef = useRef<HTMLDivElement>(null)
   if (posts.length === 0) return null
+  const numeral = (index + 1).toLocaleString('bn-BD', { minimumIntegerDigits: 2 })
 
   const scrollRail = (dir: 1 | -1) => {
     const rail = railRef.current
@@ -30,9 +34,10 @@ export function CategorySection({
     <section className="category-section" aria-label={category.name}>
       <div
         className="category-band"
-        style={{ ['--cat-color' as string]: category.color || '#0284c7' }}
+        style={{ ['--cat-color' as string]: category.color || '#C2410C' }}
       >
         <div className="category-band-lead">
+          <span className="category-numeral" aria-hidden="true">{numeral}</span>
           <span className="category-band-bar" aria-hidden="true" />
           <div>
             <h2 className="category-band-title">{category.name}</h2>

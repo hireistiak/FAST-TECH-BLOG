@@ -5,7 +5,7 @@ import { EmptyState, Spinner } from '../../components/Feedback'
 import { showToast } from '../../components/Toast'
 import type { Category } from '../../types'
 
-const PALETTE = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777', '#0891b2']
+const PALETTE = ['#C2410C', '#C2410C', '#5B6B2F', '#B91C1C', '#7C2D12', '#9A3412', '#6B7A3D']
 
 export function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([])

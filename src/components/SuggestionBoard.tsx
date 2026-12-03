@@ -6,7 +6,7 @@ import { EmptyState, Spinner } from './Feedback'
 import type { Suggestion } from '../types'
 
 /**
- * Community Request Board — redesigned: an amber-gradient hero with totals,
+ * Community Request Board — redesigned: a terracotta-gradient hero with totals,
  * a gradient-headed suggestion form, and roomy suggestion rows.
  * `compact` renders the teaser used on the home page sidebar.
  */
